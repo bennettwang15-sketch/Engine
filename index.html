@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<title>Engine</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#e2e8f0; --muted:#94a3b8; --accent:#fbbf24; --blue:#3b82f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { position:sticky; top:0; z-index:5; background:#1e3a8a; padding:12px 16px; display:flex; align-items:center; gap:12px; }
+  header h1 { margin:0; font-size:20px; flex:1; letter-spacing:.5px; }
+  header button { background:transparent; border:1px solid #93c5fd; color:#fff; }
+  main { max-width:860px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  input, textarea, select, button { font:inherit; color:var(--text); }
+  input, textarea, select { width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; }
+  textarea { min-height:80px; resize:vertical; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > * { flex:1 1 180px; }
+  button { background:var(--blue); border:0; border-radius:8px; padding:10px 14px; cursor:pointer; }
+  button.ghost { background:transparent; border:1px solid var(--line); }
+  button.danger { background:#b91c1c; }
+  .primary { background:var(--accent); color:#111; font-weight:600; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .tag { background:#1e3a8a; color:#bfdbfe; border-radius:999px; padding:3px 10px; font-size:12px; cursor:pointer; border:1px solid transparent; }
+  .tag.active { border-color:var(--accent); color:var(--accent); }
+  .entry h3 { margin:0 0 4px; font-size:17px; }
+  .entry .meta { color:var(--muted); font-size:12px; margin-bottom:8px; word-break:break-all; }
+  .entry .meta a { color:#93c5fd; }
+  .entry p { margin:0; white-space:pre-wrap; line-height:1.45; }
+  .entry .actions { display:flex; gap:8px; margin-top:10px; }
+  .entry .actions button { padding:6px 10px; font-size:13px; }
+  .count { color:var(--muted); font-size:13px; margin:4px 2px 10px; }
+  .empty { text-align:center; color:var(--muted); padding:30px 10px; }
+  #installBtn { display:none; }
+  dialog { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:12px; max-width:420px; width:92%; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚙ Engine</h1>
+  <button id="installBtn">Install</button>
+  <button id="exportBtn">Export</button>
+</header>
+<main>
+  <!-- Feature 1: Quick capture + Feature 4: Source tracking -->
+  <section class="card">
+    <form id="form">
+      <input type="hidden" id="editId">
+      <label for="title">Title</label>
+      <input id="title" placeholder="What is this about?" required>
+      <label for="content">Information</label>
+      <textarea id="content" placeholder="Paste or type the information here"></textarea>
+      <div class="row">
+        <div>
+          <label for="source">Source (link or where you got it)</label>
+          <input id="source" placeholder="https://… or 'Meeting with supplier'">
+        </div>
+        <div>
+          <label for="tags">Tags (comma separated)</label>
+          <input id="tags" placeholder="project-x, pricing">
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button type="submit" class="primary" id="saveBtn">Save entry</button>
+        <button type="button" class="ghost" id="cancelBtn" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Feature 3: Search and filter + Feature 2: Tags -->
+  <section class="card">
+    <div class="row">
+      <div><input id="search" type="search" placeholder="Search everything…"></div>
+      <div>
+        <select id="dateFilter">
+          <option value="all">Any date</option>
+          <option value="1">Today</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+      </div>
+    </div>
+    <div class="tags" id="tagFilter"></div>
+  </section>
+
+  <div class="count" id="count"></div>
+  <section id="list"></section>
+</main>
+
+<!-- Feature 5: Export -->
+<dialog id="exportDialog">
+  <h3 style="margin-top:0">Export your information</h3>
+  <p style="color:var(--muted);font-size:14px">Exports the entries currently shown (respects search and filters).</p>
+  <div class="row">
+    <button id="expCsv">CSV</button>
+    <button id="expMd">Markdown</button>
+    <button id="expJson">JSON backup</button>
+  </div>
+  <label for="importFile">Restore from JSON backup</label>
+  <input type="file" id="importFile" accept="application/json">
+  <div style="margin-top:14px;text-align:right"><button class="ghost" id="closeExport">Close</button></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
